@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>待機中｜第1回ミライケカップ～Pokémon Champions～</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c26; --line:#2a3382;
+  --text:#eef0ff; --muted:#a9b0e0;
+  --accent:#ffd23f; --accent-ink:#1a1500;
+  --hot:#ff4d6d; --cool:#38d6ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{color:var(--text);font-family:"Noto Sans JP",system-ui,sans-serif;position:relative}
+
+/* 背景：ストライプ（固定）＋光（ゆっくり移動） */
+.bg-stripe{position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 3px,transparent 3px 33px)}
+.glow{position:absolute;border-radius:50%;filter:blur(20px);will-change:transform}
+.glow.cool{width:1500px;height:900px;right:-400px;top:-420px;
+  background:radial-gradient(closest-side,rgba(56,214,255,.24),transparent);
+  animation:driftA 26s ease-in-out infinite alternate}
+.glow.hot{width:1400px;height:900px;left:-450px;top:-80px;
+  background:radial-gradient(closest-side,rgba(255,77,109,.20),transparent);
+  animation:driftB 32s ease-in-out infinite alternate}
+@keyframes driftA{from{transform:translate(0,0)}to{transform:translate(-260px,140px)}}
+@keyframes driftB{from{transform:translate(0,0)}to{transform:translate(240px,180px)}}
+
+/* 本文 */
+.stage{position:absolute;inset:0;padding:120px 150px 0}
+.tag{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.14em;
+  background:var(--accent);color:var(--accent-ink);padding:6px 30px;transform:skewX(-12deg);font-size:34px;line-height:1.2}
+.tag span{display:inline-block;transform:skewX(12deg)}
+.sub{margin-top:56px;font-size:46px;font-weight:700;color:var(--cool);letter-spacing:.06em;line-height:1.2}
+.title{margin-top:10px;font-size:92px;font-weight:900;line-height:1.15}
+.main{margin-top:70px;height:220px;display:flex;align-items:flex-end;font-size:200px;font-weight:900;color:var(--accent);line-height:1.1;letter-spacing:.08em;white-space:nowrap}
+.main.wait{font-size:132px;letter-spacing:.04em}
+.main.hide{opacity:0}
+.msg{margin-top:24px;font-size:64px;font-weight:700;line-height:1.3}
+.en{margin-top:28px;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:44px;letter-spacing:.32em;color:var(--muted)}
+
+/* 下部 */
+.foot{position:absolute;left:150px;right:150px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;
+  font-size:22px;color:var(--muted);font-weight:500;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+<div class="bg-stripe"></div>
+<div class="glow cool"></div>
+<div class="glow hot"></div>
+
+<main class="stage">
+  <div class="tag"><span>STAND BY</span></div>
+  <p class="sub">第1回ミライケカップ</p>
+  <h1 class="title">Pokémon Champions</h1>
+  <p class="main" id="mainText">待機中</p>
+  <p class="msg">再開まで少々お待ちください</p>
+  <p class="en">PLEASE STAND BY</p>
+</main>
+
+<footer class="foot">
+  <span>本イベントは、株式会社ポケモンが主催または協賛するものではありません。</span>
+  <span>株式会社 Fobs　三好市地域みらい創発センター（ミライケ）運営チーム</span>
+</footer>
+
+<script>
+/* メイン文言の切り替え（フェードでループ） */
+const MESSAGES = [
+  {text:'待機中', cls:''},
+  {text:'もう少々お待ちください', cls:'wait'}
+];
+const HOLD = 3000;  // 文字がはっきり表示されている時間（ミリ秒）
+const FADE = 3000;  // フェードアウト・フェードインそれぞれの時間（ミリ秒）
+const mainEl = document.getElementById('mainText');
+mainEl.style.transition = 'opacity ' + FADE + 'ms ease-in-out';
+let idx = 0;
+
+function setMessage(i, hidden){
+  mainEl.textContent = MESSAGES[i].text;
+  mainEl.className = 'main' + (MESSAGES[i].cls ? ' ' + MESSAGES[i].cls : '') + (hidden ? ' hide' : '');
+}
+
+function cycle(){
+  setTimeout(() => {
+    mainEl.classList.add('hide');                 // フェードアウト
+    setTimeout(() => {
+      idx = (idx + 1) % MESSAGES.length;
+      setMessage(idx, true);                      // 見えない状態で文言を差し替え
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        mainEl.classList.remove('hide');          // フェードイン
+        setTimeout(cycle, FADE);
+      }));
+    }, FADE);
+  }, HOLD);
+}
+cycle();
+</script>
+</body>
+</html>
